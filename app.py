@@ -7,6 +7,17 @@ import time
 from math import isfinite
 import streamlit as st
 
+# Public, read-only infrastructure diagnostic. No design UI or data access.
+if st.query_params.get("diagnostic") == "1":
+    st.set_page_config(page_title="CORBEL-STM | Connectivity diagnostic")
+    st.title("CORBEL-STM — Web connectivity test")
+    st.success("The Streamlit browser session is working.")
+    st.write(f"Streamlit version: {st.__version__}")
+    st.info("This test does not access Google authentication, engineering data, or the Windows MATLAB backend.")
+    print("[CORBEL] Connectivity diagnostic rendered.", flush=True)
+    st.stop()
+
+
 st.set_page_config(page_title="CORBEL-STM ACI 318-25",layout="wide")
 st.title("CORBEL-STM™ ACI 318-25")
 st.caption("Strut and Tie Modeling and Optimization Tools · Developed by ALPS CONSULTANTS · Copyright 2026")
