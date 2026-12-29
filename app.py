@@ -1,4 +1,5 @@
 """CORBEL-STM web UI. Local Windows preview or authenticated cloud client."""
+print("[CORBEL] Frontend script started.", flush=True)
 import base64
 import json
 import os
@@ -9,6 +10,7 @@ import streamlit as st
 st.set_page_config(page_title="CORBEL-STM ACI 318-25",layout="wide")
 st.title("CORBEL-STM™ ACI 318-25")
 st.caption("Strut and Tie Modeling and Optimization Tools · Developed by ALPS CONSULTANTS · Copyright 2026")
+print(f"[CORBEL] Landing rendered; Streamlit {st.__version__}.", flush=True)
 
 # Local exception is explicitly enabled by the loopback-only Windows launcher.
 # The cloud distribution does not contain the MATLAB backend and always requires login.
@@ -23,6 +25,7 @@ if not local:
         if any(not isinstance(auth.get(k), str) or not auth[k].strip() or auth[k].startswith("REPLACE_") for k in required):
             raise ValueError("Incomplete identity provider configuration")
     except Exception:
+        print("[CORBEL] Authentication setup missing or incomplete; access locked.", flush=True)
         st.info("Web frontend is online.")
         st.warning("Google authentication is not configured. Contact the administrator. The design interface is locked.")
         st.stop()
