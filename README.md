@@ -32,7 +32,7 @@ Use the separate **CORBEL_STM_Streamlit_Frontend.zip**. It contains only the web
 3. In an authorized Google Cloud project, create OAuth client type Web application. Register the exact deployed URL plus /oauth2callback as an authorized redirect URI. Set the consent screen as appropriate for the approved accounts. Use an authorized OAuth Client ID and secret; no secrets go into the repository.
 4. In Streamlit app Settings / Secrets, fill the template .streamlit/secrets.example.toml. Provide the real Google Client ID and secret, a separate cryptographically random cookie secret, the exact redirect URI, allowlist emails and the backend HTTPS endpoint/token. Generate the cookie secret on Windows with:
    ` .venv\\Scripts\\python.exe -c "import secrets; print(secrets.token_urlsafe(48))" `
-5. Verify with an approved Google email (initial proposal: dollarbulldog@gmail.com), then in a separate browser session test a non-approved account and a signed-out user. Login credentials alone do not authorize use; the verified Google email must match the allowlist. To revoke a user remove the email from Streamlit Secrets and restart the app if needed.
+5. Verify with an approved Google email (initial proposal: approved.user@example.com), then in a separate browser session test a non-approved account and a signed-out user. Login credentials alone do not authorize use; the verified Google email must match the allowlist. To revoke a user remove the email from Streamlit Secrets and restart the app if needed.
 6. Run both corbel models and SA through the deployed frontend. Verify each result against MATLAB desktop before use for engineering work.
 
 No live credentials, public backend, GitHub repository, or deployed Streamlit URL are provisioned by this ZIP.
