@@ -85,3 +85,11 @@ def form_from_result(inp):
 def approved_identity(email, verified, allowed):
     return (verified is True and isinstance(email,str) and isinstance(allowed,(list,tuple))
             and email.strip().casefold() in {x.strip().casefold() for x in allowed if isinstance(x,str) and x.strip()})
+
+
+# Compatibility entry point: some Streamlit deployments select common.py.
+# When imported by app.py or the Windows API this module remains a pure helper.
+if __name__ == "__main__":
+    import runpy
+    from pathlib import Path
+    runpy.run_path(str(Path(__file__).resolve().with_name("app.py")), run_name="__main__")
