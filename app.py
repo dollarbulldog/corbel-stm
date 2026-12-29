@@ -4,9 +4,7 @@ import json
 import os
 import time
 from math import isfinite
-import pandas as pd
 import streamlit as st
-from common import DIMENSIONS, FACTORS, REBAR, BAR_SIZES, SA, defaults, default_options, clean_input, clean_options, form_from_result, approved_identity
 
 st.set_page_config(page_title="CORBEL-STM ACI 318-25",layout="wide")
 st.title("CORBEL-STM™ ACI 318-25")
@@ -18,13 +16,22 @@ local = False  # Cloud mode requires Google login unconditionally.
 if not local:
     try:
         allowed = st.secrets["access"]["allowed_emails"]
-        st.secrets["auth"]["redirect_uri"]
-        if not isinstance(allowed,(list,tuple)) or not allowed:
+        auth = st.secrets["auth"]
+        required = ("redirect_uri", "cookie_secret", "client_id", "client_secret", "server_metadata_url")
+        if not isinstance(allowed, (list, tuple)) or not allowed:
             raise ValueError("Invalid allowlist")
+        if any(not isinstance(auth.get(k), str) or not auth[k].strip() or auth[k].startswith("REPLACE_") for k in required):
+            raise ValueError("Incomplete identity provider configuration")
     except Exception:
-        st.error("Authentication is not configured. Contact the administrator.")
+        st.info("Web frontend is online.")
+        st.warning("Google authentication is not configured. Contact the administrator. The design interface is locked.")
         st.stop()
-    if not st.user.is_logged_in:
+    try:
+        logged_in = st.user.is_logged_in
+    except Exception:
+        st.error("Google authentication could not be initialized. Check the Streamlit authentication settings.")
+        st.stop()
+    if not logged_in:
         st.button("Continue with Google",type="primary",on_click=st.login)
         st.stop()
     identity=st.user.to_dict()
@@ -34,6 +41,7 @@ if not local:
         st.warning("Google session expired or invalid. Please sign in again.")
         st.button("Sign out",on_click=st.logout)
         st.stop()
+    from common import approved_identity
     if not approved_identity(identity.get("email"),identity.get("email_verified"),allowed):
         st.error("This Google account is not authorized.")
         st.button("Sign out",on_click=st.logout)
@@ -42,6 +50,12 @@ if not local:
     st.sidebar.button("Sign out",on_click=st.logout)
 else:
     st.info("Local Windows preview · no public access")
+try:
+    import pandas as pd
+    from common import DIMENSIONS, FACTORS, REBAR, BAR_SIZES, SA, defaults, default_options, clean_input, clean_options, form_from_result
+except ImportError:
+    st.error("The design interface could not start because an application dependency is missing. Please contact the administrator.")
+    st.stop()
 st.warning("Preliminary engineering design aid. Verify calculations, detailing and anchorage independently before construction.")
 if "pending_values" in st.session_state:
     pending=st.session_state.pop("pending_values")
