@@ -23,6 +23,35 @@ st.title("CORBEL-STM™ ACI 318-25")
 st.caption("Strut and Tie Modeling and Optimization Tools · Developed by ALPS CONSULTANTS · Copyright 2026")
 print(f"[CORBEL] Landing rendered; Streamlit {st.__version__}.", flush=True)
 
+# The official Google brand image is served by Google's public brand assets.
+def google_sign_in_button(*, disabled=False):
+    st.markdown(
+        """<style>
+        .st-key-google_login button {
+            background: #ffffff !important; color: #1f1f1f !important;
+            border: 1px solid #747775 !important; border-radius: 6px !important;
+            padding: 0 12px !important; min-height: 40px;
+            font-family: "Google Sans", Roboto, Arial, sans-serif;
+            font-size: 14px; font-weight: 500;
+        }
+        .st-key-google_login button img {
+            width: 18px; height: 18px; object-fit: contain; margin-right: 10px;
+        }
+        .st-key-google_login button:not(:disabled):hover {
+            background: #f7f8f8 !important; border-color: #747775 !important;
+        }
+        .st-key-google_login button:disabled { opacity: .65; }
+        </style>""",
+        unsafe_allow_html=True,
+    )
+    st.button(
+        "![Google logo](https://developers.google.com/static/identity/images/g-logo.png) Sign in with Google",
+        key="google_login",
+        type="secondary",
+        on_click=None if disabled else st.login,
+        disabled=disabled,
+    )
+
 # Local exception is explicitly enabled by the loopback-only Windows launcher.
 # The cloud distribution does not contain the MATLAB backend and always requires login.
 local = False  # Cloud mode requires Google login unconditionally.
@@ -38,6 +67,7 @@ if not local:
     except Exception:
         print("[CORBEL] Authentication setup missing or incomplete; access locked.", flush=True)
         st.info("Web frontend is online.")
+        google_sign_in_button(disabled=True)
         st.warning("Google authentication is not configured. Contact the administrator. The design interface is locked.")
         st.stop()
     try:
@@ -46,7 +76,7 @@ if not local:
         st.error("Google authentication could not be initialized. Check the Streamlit authentication settings.")
         st.stop()
     if not logged_in:
-        st.button("Continue with Google",type="primary",on_click=st.login)
+        google_sign_in_button()
         st.stop()
     identity=st.user.to_dict()
     if (identity.get("iss") not in ("https://accounts.google.com","accounts.google.com")
