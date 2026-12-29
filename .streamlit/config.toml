@@ -1,0 +1,3 @@
+# Avoid the Community Cloud Linux inotify instance limit.
+[server]
+fileWatcherType = "poll"
