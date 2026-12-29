@@ -1,2 +1,2 @@
-streamlit[auth]==1.56.0
+streamlit[auth]==1.69.0
 pandas>=2.1,<3
